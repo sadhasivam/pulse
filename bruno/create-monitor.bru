@@ -1,0 +1,22 @@
+meta {
+  name: Create monitor
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/monitors
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json
+}
+
+body:json {
+  {
+    "url": "https://www.google.com"
+  }
+}

@@ -1,0 +1,11 @@
+meta {
+  name: Delete monitor
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/monitors/{{monitorId}}
+  body: none
+  auth: none
+}
