@@ -1,0 +1,21 @@
+@baseUrl = http://localhost:3000
+@monitorId = 1
+
+### Create monitor
+
+POST {{baseUrl}}/monitors
+Content-Type: application/json
+Accept: application/json
+
+{
+  "url": "https://www.google.com"
+}
+
+### List monitors
+
+GET {{baseUrl}}/monitors
+Accept: application/json
+
+### Delete monitor
+
+DELETE {{baseUrl}}/monitors/{{monitorId}}
