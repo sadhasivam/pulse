@@ -5,9 +5,13 @@ meta {
 }
 
 post {
-  url: {{baseUrl}}/monitors
+  url: {{baseUrl}}/monitors?x-client=siva
   body: json
   auth: none
+}
+
+params:query {
+  x-client: siva
 }
 
 headers {
@@ -17,6 +21,6 @@ headers {
 
 body:json {
   {
-    "url": "https://www.google.com"
+    "url": "https://shoprunner.com/"
   }
 }

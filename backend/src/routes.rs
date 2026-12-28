@@ -4,7 +4,7 @@ use axum::{
     http::{HeaderMap, StatusCode},
 };
 
-use crate::{errors::AppError, state::AppState};
+use crate::{checker, errors::AppError, state::AppState};
 use shared::{Monitor, NewMonitor};
 use url::Url;
 
@@ -45,6 +45,7 @@ pub async fn create_monitors(
 
     tracing::info!(client = %client_name(&headers), url = url, "Monitor Added");
     tokio::spawn(async move {
+        let id = monitors.id;
         if let Err(err) = checker::check_one(&state, id, &url, None).await {
             tracing::error!("error checking monitor {id}: {err} ");
         };

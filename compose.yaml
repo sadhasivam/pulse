@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:19.0
+    container_name: db
     environment:
       POSTGRES_USER: pulse
       POSTGRES_PASSWORD: pulse
@@ -23,6 +24,7 @@ services:
 
   dbx:
     image: t8y2/dbx:latest
+    container_name: dbx
     ports:
       - "127.0.0.1:4224:4224"
     environment:
@@ -32,6 +34,38 @@ services:
     depends_on:
       - db
 
+  demo:
+    image: traefik/whoami:v1.11.0
+    container_name: demo
+    ports:
+      - "8080:80"
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/promethus.yml      
+    ports:
+      - "9090:9090"
+    # extra_hosts:
+    #  - "host.docker.internal:host-gateway"    
+
+  grafana:
+    image: grafana/grafana:13.1
+    container_name: grafana
+    ports:
+      - "3001:3000"    
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: "Admin"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/pulse.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning  
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards
+    depends_on:
+      - prometheus
+        
 volumes:
   pgdata:
   tabularis-data:

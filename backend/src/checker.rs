@@ -4,7 +4,7 @@ use tokio::{task::JoinSet, time::MissedTickBehavior};
 
 use crate::state::AppState;
 
-const CHECK_EVERY: Duration = Duration::from_secs(10);
+const CHECK_EVERY: Duration = Duration::from_secs(3);
 const TIMEOUT: Duration = Duration::from_secs(5);
 
 pub fn http_client() -> Client {
@@ -16,12 +16,14 @@ pub fn http_client() -> Client {
 }
 
 pub fn spawn(state: AppState) {
+    println!("Tokio Checker Spawned");
     tokio::spawn(async move {
         let mut ticker = tokio::time::interval(CHECK_EVERY);
         ticker.set_missed_tick_behavior(MissedTickBehavior::Skip);
 
         loop {
             ticker.tick().await;
+            println!("Checker ticks");
             if let Err(err) = check_all(&state).await {
                 tracing::error!("a round of checks have failed: {err}");
             }
@@ -58,7 +60,7 @@ async fn check_all(state: &AppState) -> Result<(), sqlx::Error> {
     Ok(())
 }
 
-async fn check_one(
+pub async fn check_one(
     state: &AppState,
     id: i64,
     url: &str,
@@ -92,6 +94,12 @@ async fn check_one(
     )
     .execute(&state.pool)
     .await?;
+
+    metrics::gauge!("monitor_up", "url" => url.to_string()).set(if is_up { 1.0 } else { 0.0 });
+    if result.is_ok() {
+        metrics::gauge!("monitor_response_seconds", "url"=>  url.to_string())
+            .set(elapsed.as_secs_f64());
+    }
 
     if was_up != Some(is_up) {
         if is_up {

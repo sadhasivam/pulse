@@ -71,3 +71,8 @@ impl Monitor {
 pub fn count_up(monitors: &[Monitor]) -> usize {
     monitors.iter().filter(|m| m.status() == Status::Up).count()
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ApiError {
+    pub error: String,
+}

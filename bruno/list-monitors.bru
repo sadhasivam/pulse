@@ -5,9 +5,13 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/monitors
+  url: {{baseUrl}}/monitors?x-client=siva
   body: none
   auth: none
+}
+
+params:query {
+  x-client: siva
 }
 
 headers {
